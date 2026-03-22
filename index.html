@@ -1,0 +1,452 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>S3merFox Games | Database</title>
+    
+    <!-- ПОДКЛЮЧЕНИЕ ФАВИКОНОК -->
+    <link rel="icon" type="image/png" href="favicon.png">
+    <link rel="apple-touch-icon" href="favicon.png">
+    <link rel="icon" type="image/svg+xml" href="favicon.svg">
+    
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Rajdhani:wght@500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        body {
+            font-family: 'Rajdhani', sans-serif;
+            color: #fff;
+            background-color: #0a0a0a;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow-x: hidden;
+        }
+
+        h1, h2, h3, .font-orbitron { font-family: 'Orbitron', sans-serif; }
+
+        .carbon-bg {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100vw; height: 100vh;
+            z-index: -1;
+            background: 
+                linear-gradient(27deg, #151515 5px, transparent 5px) 0 5px,
+                linear-gradient(207deg, #151515 5px, transparent 5px) 10px 0px,
+                linear-gradient(27deg, #222 5px, transparent 5px) 0px 10px,
+                linear-gradient(207deg, #222 5px, transparent 5px) 10px 5px,
+                linear-gradient(90deg, #1b1b1b 10px, transparent 10px),
+                linear-gradient(#1d1d1d 25%, #1a1a1a 25%, #1a1a1a 50%, transparent 50%, transparent 75%, #242424 75%, #242424 100%);
+            background-size: 20px 20px;
+        }
+
+        .carbon-overlay {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100vw; height: 100vh;
+            z-index: -1;
+            background: radial-gradient(circle at 50% 50%, rgba(10, 0, 30, 0.7) 0%, rgba(0, 0, 0, 0.95) 100%);
+        }
+
+        .neon-text-blue { color: #00f3ff; text-shadow: 0 0 5px #00f3ff, 0 0 10px #00f3ff; }
+        .neon-text-purple { color: #b026ff; text-shadow: 0 0 5px #b026ff, 0 0 10px #b026ff; }
+        .neon-border-purple { border: 1px solid #b026ff; box-shadow: 0 0 10px rgba(176, 38, 255, 0.4); }
+
+        .game-card {
+            background: rgba(15, 15, 25, 0.85);
+            backdrop-filter: blur(10px);
+            transition: all 0.3s ease;
+            cursor: pointer;
+            border: 1px solid rgba(176, 38, 255, 0.2);
+        }
+
+        .game-card:hover {
+            transform: translateY(-8px);
+            border-color: #00f3ff;
+            box-shadow: 0 0 20px rgba(0, 243, 255, 0.5);
+        }
+
+        .download-btn {
+            background: transparent;
+            color: #00f3ff;
+            border: 2px solid #00f3ff;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            font-weight: bold;
+        }
+
+        .download-btn:hover {
+            background: #00f3ff;
+            color: #000;
+            box-shadow: 0 0 15px #00f3ff;
+        }
+
+        .genre-tag {
+            background: rgba(0, 243, 255, 0.1);
+            border: 1px solid rgba(0, 243, 255, 0.3);
+            color: #00f3ff;
+            font-size: 10px;
+            padding: 2px 8px;
+            border-radius: 4px;
+            text-transform: uppercase;
+            font-family: 'Orbitron', sans-serif;
+        }
+
+        .back-btn {
+            color: #b026ff;
+            border: 1px solid #b026ff;
+            background: rgba(176, 38, 255, 0.1);
+            transition: 0.3s;
+        }
+
+        .back-btn:hover {
+            background: #b026ff;
+            color: #fff;
+            box-shadow: 0 0 15px #b026ff;
+        }
+
+        .screenshot-thumb {
+            transition: all 0.3s ease;
+            border: 1px solid rgba(255,255,255,0.1);
+            cursor: zoom-in;
+        }
+
+        .screenshot-thumb:hover {
+            border-color: #00f3ff;
+            transform: scale(1.05);
+        }
+
+        /* Лайтбокс (Галерея) */
+        #lightbox {
+            display: none;
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            background: rgba(0, 0, 0, 0.95);
+            z-index: 9999;
+            justify-content: center;
+            align-items: center;
+        }
+
+        #lightbox-img {
+            max-width: 90%;
+            max-height: 80%;
+            border: 2px solid #00f3ff;
+            box-shadow: 0 0 30px rgba(0, 243, 255, 0.3);
+        }
+
+        .lightbox-nav {
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            background: rgba(176, 38, 255, 0.2);
+            border: 1px solid #b026ff;
+            color: #fff;
+            padding: 20px;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        .lightbox-nav:hover { background: #b026ff; box-shadow: 0 0 15px #b026ff; }
+        .lightbox-nav.prev { left: 20px; }
+        .lightbox-nav.next { right: 20px; }
+        
+        #lightbox-close {
+            position: absolute;
+            top: 20px; right: 20px;
+            font-size: 30px;
+            color: #fff;
+            cursor: pointer;
+        }
+
+        .social-link {
+            transition: 0.3s;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            background: rgba(255, 255, 255, 0.05);
+        }
+
+        .social-link.tg:hover { color: #00f3ff; border-color: #00f3ff; box-shadow: 0 0 15px #00f3ff; }
+        .social-link.yt:hover { color: #ff0000; border-color: #ff0000; box-shadow: 0 0 15px #ff0000; }
+
+        /* Кнопка "Вопросы и предложения" */
+        .feedback-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            padding: 12px 24px;
+            border: 1px solid #00f3ff;
+            background: rgba(0, 243, 255, 0.05);
+            color: #00f3ff;
+            border-radius: 30px;
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275); /* Плавная анимация с отскоком */
+            text-decoration: none;
+        }
+
+        .feedback-btn:hover {
+            background: #b026ff;
+            border-color: #b026ff;
+            color: #fff;
+            box-shadow: 0 0 20px rgba(176, 38, 255, 0.8), inset 0 0 10px rgba(255, 255, 255, 0.2);
+            transform: translateY(-3px) scale(1.02);
+        }
+
+        /* Баннер "Скоро" */
+        .coming-soon-banner {
+            background: linear-gradient(90deg, rgba(15,15,25,0.8) 0%, rgba(20,10,30,0.9) 50%, rgba(15,15,25,0.8) 100%);
+            border: 1px dashed rgba(0, 243, 255, 0.4);
+            box-shadow: inset 0 0 20px rgba(176, 38, 255, 0.1), 0 0 15px rgba(0, 243, 255, 0.1);
+            transition: all 0.3s ease;
+        }
+        
+        .coming-soon-banner:hover {
+            border-color: #00f3ff;
+            box-shadow: inset 0 0 30px rgba(176, 38, 255, 0.2), 0 0 25px rgba(0, 243, 255, 0.3);
+        }
+
+        .hidden { display: none !important; }
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #050505; }
+        ::-webkit-scrollbar-thumb { background: #b026ff; border-radius: 4px; }
+    </style>
+</head>
+<body>
+
+    <div class="carbon-bg"></div>
+    <div class="carbon-overlay"></div>
+
+    <header class="py-10 text-center relative z-10 border-b border-purple-900/50 cursor-pointer" onclick="showMainPage()">
+        <h1 class="text-5xl md:text-7xl font-black mb-2 tracking-wider">
+            <span class="neon-text-blue">S3merFox</span> <span class="neon-text-purple">Games</span>
+        </h1>
+        <p class="text-gray-400 text-sm md:text-base font-orbitron tracking-[0.3em] mt-2 uppercase">Database // Access Granted</p>
+    </header>
+
+    <!-- Главная страница (Список) -->
+    <main id="main-page" class="flex-grow container mx-auto px-6 py-12 relative z-10">
+        <div class="flex items-center mb-10">
+            <h2 class="text-2xl font-orbitron text-white tracking-widest uppercase">
+                <span class="text-[#00f3ff] mr-2">>></span> Доступные проекты
+            </h2>
+            <div class="ml-4 flex-grow h-[1px] bg-gradient-to-r from-[#00f3ff]/50 to-transparent"></div>
+        </div>
+        
+        <div id="games-container" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8"></div>
+
+        <!-- БАННЕР: СКОРО НОВЫЕ ИГРЫ -->
+        <div class="mt-16 w-full rounded-xl coming-soon-banner p-10 text-center relative overflow-hidden">
+            <!-- Декоративные угловые элементы -->
+            <div class="absolute top-0 left-0 w-4 h-4 border-t-2 border-l-2 border-[#00f3ff] m-2"></div>
+            <div class="absolute top-0 right-0 w-4 h-4 border-t-2 border-r-2 border-[#00f3ff] m-2"></div>
+            <div class="absolute bottom-0 left-0 w-4 h-4 border-b-2 border-l-2 border-[#00f3ff] m-2"></div>
+            <div class="absolute bottom-0 right-0 w-4 h-4 border-b-2 border-r-2 border-[#00f3ff] m-2"></div>
+            
+            <div class="relative z-10 flex flex-col items-center justify-center">
+                <i class="fa-solid fa-satellite-dish text-4xl mb-4 text-[#00f3ff] animate-pulse"></i>
+                <h3 class="text-xl md:text-3xl font-black font-orbitron uppercase tracking-widest text-white drop-shadow-[0_0_8px_rgba(176,38,255,0.6)]">
+                    Скоро тут появятся <span class="neon-text-blue">новые игры</span>
+                </h3>
+                <div class="mt-5 flex items-center justify-center space-x-3">
+                    <div class="w-2 h-2 bg-[#b026ff] rounded-full animate-ping"></div>
+                    <p class="text-[10px] text-gray-400 font-orbitron tracking-[0.4em] uppercase">Система в ожидании загрузки...</p>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Страница игры (Детализация) -->
+    <main id="game-detail-page" class="flex-grow container mx-auto px-6 py-12 relative z-10 hidden">
+        <button onclick="showMainPage()" class="back-btn px-6 py-2 rounded-full font-orbitron text-[10px] mb-10 uppercase tracking-widest">
+            <i class="fa-solid fa-arrow-left mr-2"></i> Вернуться назад
+        </button>
+        <div id="game-detail-content"></div>
+    </main>
+
+    <!-- Лайтбокс (Галерея) -->
+    <div id="lightbox">
+        <span id="lightbox-close" onclick="closeLightbox()">&times;</span>
+        <button class="lightbox-nav prev" onclick="prevImg()"><i class="fa-solid fa-chevron-left"></i></button>
+        <img id="lightbox-img" src="" alt="Gallery View">
+        <button class="lightbox-nav next" onclick="nextImg()"><i class="fa-solid fa-chevron-right"></i></button>
+    </div>
+
+    <!-- Футер -->
+    <footer class="py-12 text-center relative z-10 border-t border-purple-900/40 bg-black/90 backdrop-blur-xl mt-10">
+        <div class="container mx-auto px-4">
+            
+            <!-- КНОПКИ СВЯЗИ -->
+            <div class="flex flex-col sm:flex-row justify-center items-center gap-6 mb-10">
+                <!-- Замени "mailto:твоя_почта@gmail.com" на свою почту или ссылку -->
+                <a href="mailto:delovoy.s3merfox@gmail.com" class="feedback-btn font-orbitron">
+                    <i class="fa-solid fa-comment-dots text-lg"></i> Вопросы и предложения
+                </a>
+            </div>
+
+            <!-- СОЦИАЛЬНЫЕ СЕТИ -->
+            <div class="flex justify-center gap-6 mb-8 mt-2">
+                <a href="https://t.me/s3merfox_games" target="_blank" class="social-link tg"><i class="fa-brands fa-telegram"></i></a>
+                <a href="https://www.youtube.com/channel/UCKUWA0SjPp_uTMibg1plzgw" target="_blank" class="social-link yt"><i class="fa-brands fa-youtube"></i></a>
+            </div>
+            
+            <p class="font-orbitron tracking-[0.3em] mb-2 text-sm"><span class="neon-text-purple">2024 - 2026</span></p>
+            <p class="text-gray-500 text-[10px] font-orbitron tracking-[0.5em] uppercase">S3merFox Games // All Rights Reserved</p>
+        </div>
+    </footer>
+
+    <script>
+        const myGamesDatabase = [
+            {
+                id: 1,
+                title: "Cyber Strike",
+                genres: ["Экшен", "Шутер", "Киберпанк"],
+                shortDesc: "Хардкорный экшен в стиле ретро-футуризма.",
+                fullDesc: "В 2077 году мир захвачен корпорациями. Ты — последний наемник, способный остановить восстание машин. Тебя ждут 12 уровней яростных перестрелок, аутентичный синтвейв саундтрек.",
+                imageUrl: "https://images.unsplash.com/photo-1542751371-adc38448a05e?q=80&w=1200",
+                screenshots: [
+                    "https://images.unsplash.com/photo-1511512578047-dfb367046420?q=80&w=800",
+                    "https://images.unsplash.com/photo-1550745165-9bc0b252726f?q=80&w=800"
+                ],
+                fileSize: "450 MB", version: "1.0.2", requirements: "Win 10, 4GB RAM, GTX 1050", downloadLink: "#" 
+            },
+            {
+                id: 2,
+                title: "Neon Runner",
+                genres: ["Раннер", "Платформер", "Инди"],
+                shortDesc: "Бесконечный забег по крышам мегаполиса будущего.",
+                fullDesc: "Забудь про гравитацию. В Neon Runner ты берешь на себя роль курьера запрещенных данных. Прыгай, скользи и беги по вертикальным стенам.",
+                imageUrl: "https://images.unsplash.com/photo-1552820728-8b83bb6b773f?q=80&w=1200",
+                screenshots: [
+                    "https://images.unsplash.com/photo-1605898835371-8e61f9b11039?q=80&w=800",
+                    "https://images.unsplash.com/photo-1551103782-8ab07afd45c1?q=80&w=800"
+                ],
+                fileSize: "120 MB", version: "2.4.0", requirements: "Win 7, 2GB RAM", downloadLink: "#"
+            }
+        ];
+
+        let currentGallery = [];
+        let currentImgIdx = 0;
+
+        function showMainPage() {
+            document.getElementById('main-page').classList.remove('hidden');
+            document.getElementById('game-detail-page').classList.add('hidden');
+            window.scrollTo(0, 0);
+        }
+
+        function showGameDetail(gameId) {
+            const game = myGamesDatabase.find(g => g.id === gameId);
+            if (!game) return;
+            
+            currentGallery = [game.imageUrl, ...game.screenshots];
+
+            const detailContainer = document.getElementById('game-detail-content');
+            detailContainer.innerHTML = `
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-12 items-start">
+                    <div class="neon-border-purple rounded-xl overflow-hidden cursor-zoom-in" onclick="openLightbox(0)">
+                        <img src="${game.imageUrl}" class="w-full h-auto object-cover" alt="${game.title}">
+                    </div>
+                    <div>
+                        <h2 class="text-4xl md:text-5xl font-black neon-text-blue mb-2 uppercase font-orbitron tracking-tighter">${game.title}</h2>
+                        <div class="flex flex-wrap gap-2 mb-6">
+                            ${game.genres.map(g => `<span class="genre-tag">${g}</span>`).join('')}
+                        </div>
+                        <div class="flex gap-3 mb-8">
+                            <span class="bg-purple-900/30 border border-purple-500/50 px-3 py-1 rounded text-[10px] font-orbitron tracking-widest uppercase">Версия: ${game.version}</span>
+                        </div>
+                        <p class="text-gray-300 text-md leading-relaxed mb-8 italic font-light">"${game.fullDesc}"</p>
+                        <div class="bg-white/5 p-5 rounded-lg mb-8 border border-white/10">
+                            <h4 class="text-[10px] font-orbitron text-gray-400 uppercase mb-2 tracking-widest">Системные требования:</h4>
+                            <p class="text-gray-400 text-xs">${game.requirements}</p>
+                        </div>
+                        <a href="${game.downloadLink}" target="_blank" class="download-btn w-full py-4 rounded-lg text-center text-lg block font-orbitron tracking-widest">СКАЧАТЬ (${game.fileSize})</a>
+                    </div>
+                </div>
+
+                <div class="mt-16">
+                    <h4 class="font-orbitron text-[#00f3ff] text-sm uppercase tracking-widest mb-8 border-l-4 border-[#00f3ff] pl-4">Скриншоты</h4>
+                    <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+                        ${game.screenshots.map((src, index) => `
+                            <div class="rounded-lg overflow-hidden border border-white/5" onclick="openLightbox(${index + 1})">
+                                <img src="${src}" class="screenshot-thumb w-full h-40 object-cover" alt="Screenshot">
+                            </div>
+                        `).join('')}
+                    </div>
+                </div>
+            `;
+
+            document.getElementById('main-page').classList.add('hidden');
+            document.getElementById('game-detail-page').classList.remove('hidden');
+            window.scrollTo(0, 0);
+        }
+
+        function openLightbox(idx) {
+            currentImgIdx = idx;
+            const lightbox = document.getElementById('lightbox');
+            document.getElementById('lightbox-img').src = currentGallery[currentImgIdx];
+            lightbox.style.display = 'flex';
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeLightbox() {
+            document.getElementById('lightbox').style.display = 'none';
+            document.body.style.overflow = 'auto';
+        }
+
+        function nextImg() {
+            currentImgIdx = (currentImgIdx + 1) % currentGallery.length;
+            document.getElementById('lightbox-img').src = currentGallery[currentImgIdx];
+        }
+
+        function prevImg() {
+            currentImgIdx = (currentImgIdx - 1 + currentGallery.length) % currentGallery.length;
+            document.getElementById('lightbox-img').src = currentGallery[currentImgIdx];
+        }
+
+        function renderGames() {
+            const container = document.getElementById('games-container');
+            container.innerHTML = '';
+            myGamesDatabase.forEach(game => {
+                container.innerHTML += `
+                    <div class="game-card rounded-lg overflow-hidden flex flex-col" onclick="showGameDetail(${game.id})">
+                        <div class="h-44 overflow-hidden relative">
+                            <img src="${game.imageUrl}" class="w-full h-full object-cover">
+                            <div class="absolute top-2 right-2 bg-black/90 px-2 py-1 text-[9px] font-bold border border-[#b026ff] text-[#b026ff] font-orbitron uppercase">LIVE</div>
+                        </div>
+                        <div class="p-6">
+                            <h3 class="text-lg font-bold neon-text-blue mb-1 uppercase font-orbitron tracking-tight">${game.title}</h3>
+                            <div class="flex flex-wrap gap-1 mb-4">
+                                ${game.genres.map(g => `<span class="text-[9px] text-gray-500 uppercase font-orbitron tracking-tighter border border-white/10 px-1.5 rounded">${g}</span>`).join('')}
+                            </div>
+                            <p class="text-gray-500 text-xs mb-6 line-clamp-2">${game.shortDesc}</p>
+                            <div class="flex items-center justify-between border-t border-white/5 pt-4">
+                                <span class="text-[9px] font-orbitron text-gray-500 uppercase tracking-widest">${game.fileSize}</span>
+                                <span class="text-[10px] text-[#00f3ff] font-orbitron uppercase tracking-tighter">Смотреть <i class="fa-solid fa-chevron-right ml-1"></i></span>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            });
+        }
+
+        window.onkeydown = (e) => {
+            if (e.key === "Escape") closeLightbox();
+            if (document.getElementById('lightbox').style.display === 'flex') {
+                if (e.key === "ArrowRight") nextImg();
+                if (e.key === "ArrowLeft") prevImg();
+            }
+        };
+
+        window.onload = renderGames;
+    </script>
+</body>
+</html>
